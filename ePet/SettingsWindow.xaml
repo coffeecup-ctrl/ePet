@@ -28,17 +28,6 @@
                 <TextBlock Text="{loc:Loc settings.subtitle}"
                            FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,2,0,10" />
 
-                <!-- Language -->
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                    <TextBlock Text="{loc:Loc settings.language}" Foreground="{StaticResource Text}"
-                               VerticalAlignment="Center" Width="86" />
-                    <ComboBox x:Name="LanguageBox" Width="190" SelectionChanged="LanguageBox_SelectionChanged">
-                        <ComboBoxItem Content="{loc:Loc lang.ru}" Tag="ru" />
-                        <ComboBoxItem Content="{loc:Loc lang.en}" Tag="en" />
-                        <ComboBoxItem Content="{loc:Loc lang.ja}" Tag="ja" />
-                    </ComboBox>
-                </StackPanel>
-
                 <!-- Pet -->
                 <StackPanel x:Name="PetSection">
                     <TextBlock Text="{loc:Loc settings.pet}" Style="{StaticResource CsSection}" />

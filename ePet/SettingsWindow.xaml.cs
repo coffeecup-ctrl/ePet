@@ -13,7 +13,6 @@ public partial class SettingsWindow : Window
     private readonly PetModel _pet;
     private readonly List<CustomTask> _tasks = new();
     private string _behavior = Behaviors.Roam;
-    private bool _loading = true;
 
     public SettingsWindow(PetManager manager, PetModel pet)
     {
@@ -23,8 +22,6 @@ public partial class SettingsWindow : Window
 
         var settings = PetStore.Settings;
         var menu = settings.Menu ?? new MenuSettings();
-
-        LanguageBox.SelectedIndex = (int)Localization.Parse(settings.Language);
 
         TalkCheck.IsChecked = settings.TalkEnabled;
         WeatherCheck.IsChecked = settings.WeatherEnabled;
@@ -79,17 +76,6 @@ public partial class SettingsWindow : Window
         CustomChanceSlider.ValueChanged += (_, _) => UpdateLabels();
         FollowSlider.ValueChanged += (_, _) => UpdateLabels();
         UpdateLabels();
-        _loading = false;
-    }
-
-    private void LanguageBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        if (_loading || LanguageBox.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
-        var code = item.Tag as string ?? "ru";
-        Localization.Apply(code);
-        PetStore.Settings.Language = code;
-        UpdateLabels();
-        _manager.NotifySettingsChanged();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -247,8 +233,6 @@ public partial class SettingsWindow : Window
     {
         var defaults = new AppSettings();
 
-        LanguageBox.SelectedIndex = (int)AppLanguage.Russian;
-        Localization.Apply(defaults.Language);
         TalkCheck.IsChecked = defaults.TalkEnabled;
         WeatherCheck.IsChecked = defaults.WeatherEnabled;
         CityBox.Text = defaults.WeatherCity;

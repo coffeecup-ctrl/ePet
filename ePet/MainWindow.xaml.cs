@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private readonly PetManager _manager;
     private readonly DispatcherTimer _weatherTimer;
     private bool _forceClose;
+    private bool _loadingLanguage = true;
 
     public MainWindow(PetManager manager)
     {
@@ -31,6 +32,8 @@ public partial class MainWindow : Window
         TrySetIcon();
 
         PetsList.ItemsSource = manager.Pets;
+        LanguageBox.SelectedIndex = (int)Localization.Parse(PetStore.Settings.Language);
+        _loadingLanguage = false;
         manager.Pets.CollectionChanged += (_, _) => OnPetsChanged();
         manager.Changed += RefreshState;
         manager.SettingsChanged += OnSettingsChanged;
@@ -339,8 +342,22 @@ public partial class MainWindow : Window
 
     private WeatherSnapshot _lastWeather;
 
+    private void LanguageBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingLanguage) return;
+        if (LanguageBox.SelectedItem is not ComboBoxItem item) return;
+        Localization.Apply(item.Tag as string ?? "ru");
+    }
+
     public void RefreshLanguage()
     {
+        var index = (int)Localization.Instance.Language;
+        if (LanguageBox.SelectedIndex != index)
+        {
+            _loadingLanguage = true;
+            LanguageBox.SelectedIndex = index;
+            _loadingLanguage = false;
+        }
         RefreshState();
         RefreshEmpty();
         UpdateEditor();

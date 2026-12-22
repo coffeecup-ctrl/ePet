@@ -408,6 +408,12 @@ public sealed class PetWindow : Window
         (Application.Current as App)?.Notify(message);
     }
 
+    private void OpenCalendar()
+    {
+        if (!CalendarService.OpenCalendar())
+            ShowBubble(Loc.T("say.calendarOpenFail"));
+    }
+
     private void CreateAlarm()
     {
         var nextHour = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day,
@@ -535,6 +541,7 @@ public sealed class PetWindow : Window
             var talk = new MenuItem { Header = Loc.T("menu.talk") };
             talk.Items.Add(Item(Loc.T("menu.askWeather"), () => _ = SpeakWeatherAsync()));
             talk.Items.Add(Item(Loc.T("menu.addCalendarTask"), AddCalendarTask));
+            talk.Items.Add(Item(Loc.T("menu.openCalendar"), OpenCalendar));
             talk.Items.Add(Item(Loc.T("menu.createAlarm"), CreateAlarm));
             talk.Items.Add(new Separator());
             talk.Items.Add(Item(Loc.T("menu.justChat"), () => _ = SpeakNowAsync()));

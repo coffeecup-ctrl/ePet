@@ -12,7 +12,7 @@
     <RootNamespace>EPet</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>ePet</Product>
     <AssemblyTitle>ePet</AssemblyTitle>
     <Description>Desktop pets that walk over other windows.</Description>

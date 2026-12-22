@@ -113,7 +113,7 @@ public static class CalendarService
         var sb = new StringBuilder();
         sb.Append("BEGIN:VCALENDAR\r\n");
         sb.Append("VERSION:2.0\r\n");
-        sb.Append("PRODID:-//ePet//ePet 1.1//EN\r\n");
+        sb.Append("PRODID:-//ePet//ePet 1.2//EN\r\n");
         sb.Append("CALSCALE:GREGORIAN\r\n");
         sb.Append("BEGIN:VEVENT\r\n");
         sb.Append("UID:").Append(Guid.NewGuid().ToString("N")).Append("@epet\r\n");
@@ -147,6 +147,26 @@ public static class CalendarService
         {
             return false;
         }
+    }
+
+    /// <summary>Opens the default Windows calendar app; false if no handler is available.</summary>
+    public static bool OpenCalendar()
+    {
+        // "outlookcal:" opens the built-in Calendar app on Windows 10/11;
+        // the new Outlook registers the ms-outlook protocol as a fallback.
+        foreach (var target in new[] { "outlookcal:", "ms-outlook://calendar" })
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = target, UseShellExecute = true });
+                return true;
+            }
+            catch
+            {
+                // Try the next calendar handler.
+            }
+        }
+        return false;
     }
 
     private static string Escape(string text) =>
