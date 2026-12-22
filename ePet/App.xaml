@@ -266,7 +266,7 @@
             </Setter>
         </Style>
 
-        <!-- Panel section title, e.g. "ПИТОМЦЫ" -->
+        <!-- Panel section title, e.g. "PETS" -->
         <Style x:Key="CsSection" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource Muted}" />
             <Setter Property="FontSize" Value="11" />

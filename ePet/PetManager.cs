@@ -42,6 +42,60 @@ public sealed class PetManager
         }
     }
 
+    /// <summary>
+    /// Creates the shared base companion on first launch so every installation has
+    /// Sofia (ru), Jane (en) or Yuki (ja). The sprite is bundled as a resource.
+    /// </summary>
+    public void EnsureBasePet()
+    {
+        if (Pets.Any(p => p.IsBase)) return;
+
+        AppPaths.Ensure();
+        var id = NewId();
+        var file = id + ".gif";
+        var destination = Path.Combine(AppPaths.PetsDir, file);
+
+        try
+        {
+            var info = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/yuki.gif"));
+            if (info == null) return;
+            using (info.Stream)
+            using (var output = File.Create(destination))
+                info.Stream.CopyTo(output);
+        }
+        catch
+        {
+            return;
+        }
+
+        var pet = new PetModel
+        {
+            Id = id,
+            Name = Loc.T("base.name"),
+            File = file,
+            IsGif = true,
+            IsBase = true,
+            Scale = 100,
+            Speed = 80,
+            Behavior = PetStore.Settings.DefaultBehavior,
+            AlwaysOnTop = true,
+            Visible = true,
+        };
+        pet.Preview = ImageLoader.Preview(pet);
+
+        Pets.Add(pet);
+        CreateWindow(pet);
+        Save();
+        Changed?.Invoke();
+    }
+
+    /// <summary>Keeps the shared companion's name in sync with the current language.</summary>
+    public void RenameBasePets()
+    {
+        var name = Loc.T("base.name");
+        foreach (var pet in Pets.Where(p => p.IsBase)) pet.Name = name;
+    }
+
     private void CreateWindow(PetModel pet)
     {
         var window = new PetWindow(pet, this);
@@ -103,7 +157,7 @@ public sealed class PetManager
         var copy = new PetModel
         {
             Id = id,
-            Name = source.Name + " (копия)",
+            Name = source.Name + Loc.T("copy.suffix"),
             File = id + extension,
             IsGif = source.IsGif,
             Scale = source.Scale,

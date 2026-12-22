@@ -25,6 +25,7 @@
     <Using Remove="System.Drawing" />
     <Using Remove="System.Windows.Forms" />
     <Resource Include="app.ico" />
+    <Resource Include="Assets\yuki.gif" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">

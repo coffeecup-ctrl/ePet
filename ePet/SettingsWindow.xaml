@@ -1,7 +1,8 @@
 <Window x:Class="EPet.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Настройки ePet"
+        xmlns:loc="clr-namespace:EPet"
+        Title="{loc:Loc common.settings}"
         Width="620"
         Height="800"
         MinWidth="540"
@@ -22,14 +23,25 @@
 
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="26,22,26,26">
-                <TextBlock Text="Настройки" FontSize="24" FontWeight="Light"
+                <TextBlock Text="{loc:Loc settings.title}" FontSize="24" FontWeight="Light"
                            Foreground="{StaticResource TextBright}" />
-                <TextBlock Text="Тонкая настройка питомцев, реплик, меню и поведения"
-                           FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,2,0,22" />
+                <TextBlock Text="{loc:Loc settings.subtitle}"
+                           FontSize="12.5" Foreground="{StaticResource Muted}" Margin="0,2,0,10" />
+
+                <!-- Language -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                    <TextBlock Text="{loc:Loc settings.language}" Foreground="{StaticResource Text}"
+                               VerticalAlignment="Center" Width="86" />
+                    <ComboBox x:Name="LanguageBox" Width="190" SelectionChanged="LanguageBox_SelectionChanged">
+                        <ComboBoxItem Content="{loc:Loc lang.ru}" Tag="ru" />
+                        <ComboBoxItem Content="{loc:Loc lang.en}" Tag="en" />
+                        <ComboBoxItem Content="{loc:Loc lang.ja}" Tag="ja" />
+                    </ComboBox>
+                </StackPanel>
 
                 <!-- Pet -->
                 <StackPanel x:Name="PetSection">
-                    <TextBlock Text="ПИТОМЕЦ" Style="{StaticResource CsSection}" />
+                    <TextBlock Text="{loc:Loc settings.pet}" Style="{StaticResource CsSection}" />
                     <TextBlock x:Name="PetName" FontSize="15" Foreground="{StaticResource TextBright}"
                                Margin="0,4,0,14" TextTrimming="CharacterEllipsis" />
 
@@ -38,7 +50,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Размер" Foreground="{StaticResource Text}" />
+                        <TextBlock Text="{loc:Loc common.size}" Foreground="{StaticResource Text}" />
                         <TextBlock x:Name="SizeValue" Grid.Column="1"
                                    Foreground="{StaticResource TextBright}" FontWeight="SemiBold" />
                     </Grid>
@@ -50,7 +62,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Скорость" Foreground="{StaticResource Text}" />
+                        <TextBlock Text="{loc:Loc common.speed}" Foreground="{StaticResource Text}" />
                         <TextBlock x:Name="SpeedValue" Grid.Column="1"
                                    Foreground="{StaticResource TextBright}" FontWeight="SemiBold" />
                     </Grid>
@@ -59,8 +71,8 @@
                 </StackPanel>
 
                 <!-- Speech -->
-                <TextBlock Text="РЕПЛИКИ" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
-                <CheckBox x:Name="TalkCheck" Content="Питомцы разговаривают"
+                <TextBlock Text="{loc:Loc settings.speech}" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
+                <CheckBox x:Name="TalkCheck" Content="{loc:Loc settings.talkEnabled}"
                           Style="{StaticResource CsCheck}" />
 
                 <Grid Margin="0,14,0,4">
@@ -68,14 +80,14 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Интервал реплик" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{loc:Loc settings.interval}" Foreground="{StaticResource Text}" />
                     <TextBlock x:Name="IntervalValue" Grid.Column="1"
                                Foreground="{StaticResource TextBright}" FontWeight="SemiBold" />
                 </Grid>
                 <Slider x:Name="IntervalSlider" Style="{StaticResource CsSlider}"
                         Minimum="1" Maximum="120" />
 
-                <CheckBox x:Name="WeatherCheck" Content="Учитывать погоду"
+                <CheckBox x:Name="WeatherCheck" Content="{loc:Loc settings.weatherEnabled}"
                           Style="{StaticResource CsCheck}" Margin="0,18,0,0" />
 
                 <Grid Margin="0,14,0,4">
@@ -83,32 +95,32 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Вероятность погодной фразы" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{loc:Loc settings.weatherChance}" Foreground="{StaticResource Text}" />
                     <TextBlock x:Name="WeatherChanceValue" Grid.Column="1"
                                Foreground="{StaticResource TextBright}" FontWeight="SemiBold" />
                 </Grid>
                 <Slider x:Name="WeatherChanceSlider" Style="{StaticResource CsSlider}"
                         Minimum="0" Maximum="100" />
 
-                <TextBlock Text="Город для погоды" Foreground="{StaticResource Text}"
+                <TextBlock Text="{loc:Loc settings.weatherCity}" Foreground="{StaticResource Text}"
                            Margin="0,14,0,6" />
                 <TextBox x:Name="CityBox" Padding="10,7"
                          Background="{StaticResource InputBg}"
                          Foreground="{StaticResource TextBright}"
                          BorderBrush="{StaticResource Stroke}"
                          BorderThickness="1" CaretBrush="White" />
-                <TextBlock Text="Оставьте пустым — ePet определит местоположение по IP. Погода берётся у Open-Meteo, ключ не нужен."
+                <TextBlock Text="{loc:Loc settings.weatherCityHint}"
                            Foreground="{StaticResource Muted}" FontSize="11.5"
                            TextWrapping="Wrap" Margin="0,6,0,0" />
 
                 <!-- Own phrases -->
-                <TextBlock Text="СВОИ ФРАЗЫ" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
+                <TextBlock Text="{loc:Loc settings.custom}" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
                 <Grid Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Доля своих фраз" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{loc:Loc settings.customShare}" Foreground="{StaticResource Text}" />
                     <TextBlock x:Name="CustomChanceValue" Grid.Column="1"
                                Foreground="{StaticResource TextBright}" FontWeight="SemiBold" />
                 </Grid>
@@ -122,39 +134,39 @@
                          Foreground="{StaticResource TextBright}"
                          BorderBrush="{StaticResource Stroke}"
                          BorderThickness="1" Padding="10,8" CaretBrush="White" />
-                <TextBlock Text="По одной фразе на строку. Свои фразы используются как есть, без добавления погоды. 0% — только встроенные реплики, 100% — только ваши."
+                <TextBlock Text="{loc:Loc settings.customHint}"
                            Foreground="{StaticResource Muted}" FontSize="11.5"
                            TextWrapping="Wrap" Margin="0,6,0,0" />
 
                 <!-- Context menu -->
-                <TextBlock Text="МЕНЮ (ПРАВЫЙ КЛИК)" Style="{StaticResource CsSection}" Margin="0,24,0,2" />
-                <TextBlock Text="Выберите, какие пункты показывать в меню питомца."
+                <TextBlock Text="{loc:Loc settings.menuGroup}" Style="{StaticResource CsSection}" Margin="0,24,0,2" />
+                <TextBlock Text="{loc:Loc settings.menuHint}"
                            Foreground="{StaticResource Muted}" FontSize="11.5" Margin="0,0,0,8" />
                 <UniformGrid Columns="2">
-                    <CheckBox x:Name="MenuPetCheck" Content="«Погладить»" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuTalkCheck" Content="«Поболтать»" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuBehaviorCheck" Content="Поведение" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuSizeCheck" Content="Размер" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuSpeedCheck" Content="Скорость" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuPositionCheck" Content="Позиция" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuTogglesCheck" Content="Поверх всех / клики" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuPauseCheck" Content="Пауза / скрыть" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuManageCheck" Content="Переименовать / удалить" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
-                    <CheckBox x:Name="MenuSettingsCheck" Content="Настройки / панель" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuPetCheck" Content="{loc:Loc settings.menuPet}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuTalkCheck" Content="{loc:Loc settings.menuTalk}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuBehaviorCheck" Content="{loc:Loc settings.menuBehavior}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuSizeCheck" Content="{loc:Loc common.size}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuSpeedCheck" Content="{loc:Loc common.speed}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuPositionCheck" Content="{loc:Loc settings.menuPosition}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuTogglesCheck" Content="{loc:Loc settings.menuToggles}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuPauseCheck" Content="{loc:Loc settings.menuPause}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuManageCheck" Content="{loc:Loc settings.menuManage}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
+                    <CheckBox x:Name="MenuSettingsCheck" Content="{loc:Loc settings.menuSettings}" Style="{StaticResource CsCheck}" Margin="0,0,0,7" />
                 </UniformGrid>
 
                 <!-- Behavior -->
-                <TextBlock Text="ПОВЕДЕНИЕ" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
-                <TextBlock Text="Поведение новых питомцев" Foreground="{StaticResource Text}" Margin="0,0,0,6" />
+                <TextBlock Text="{loc:Loc settings.behaviorGroup}" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
+                <TextBlock Text="{loc:Loc settings.defaultBehavior}" Foreground="{StaticResource Text}" Margin="0,0,0,6" />
                 <StackPanel Orientation="Horizontal">
-                    <ToggleButton x:Name="BehRoamBtn" Content="Гулять" Style="{StaticResource CsChoice}"
+                    <ToggleButton x:Name="BehRoamBtn" Content="{loc:Loc behavior.roam}" Style="{StaticResource CsChoice}"
                                   Click="Beh_Click" Margin="0,0,8,0" />
-                    <ToggleButton x:Name="BehFollowBtn" Content="Следовать" Style="{StaticResource CsChoice}"
+                    <ToggleButton x:Name="BehFollowBtn" Content="{loc:Loc behavior.follow}" Style="{StaticResource CsChoice}"
                                   Click="Beh_Click" Margin="0,0,8,0" />
-                    <ToggleButton x:Name="BehSitBtn" Content="Стоять" Style="{StaticResource CsChoice}"
+                    <ToggleButton x:Name="BehSitBtn" Content="{loc:Loc behavior.sit}" Style="{StaticResource CsChoice}"
                                   Click="Beh_Click" />
                 </StackPanel>
-                <TextBlock Text="Текущему питомцу поведение можно сменить в его меню по правому клику."
+                <TextBlock Text="{loc:Loc settings.behaviorHint}"
                            Foreground="{StaticResource Muted}" FontSize="11.5"
                            TextWrapping="Wrap" Margin="0,6,0,0" />
 
@@ -163,20 +175,20 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="Отступ от курсора при следовании" Foreground="{StaticResource Text}" />
+                    <TextBlock Text="{loc:Loc settings.followOffset}" Foreground="{StaticResource Text}" />
                     <TextBlock x:Name="FollowValue" Grid.Column="1"
                                Foreground="{StaticResource TextBright}" FontWeight="SemiBold" />
                 </Grid>
                 <Slider x:Name="FollowSlider" Style="{StaticResource CsSlider}"
                         Minimum="0" Maximum="200" />
 
-                <CheckBox x:Name="StopTalkCheck" Content="Останавливаться, пока говорит"
+                <CheckBox x:Name="StopTalkCheck" Content="{loc:Loc settings.stopTalk}"
                           Style="{StaticResource CsCheck}" Margin="0,18,0,0" />
 
                 <Border Background="{StaticResource SidebarBg}" CornerRadius="2" Padding="12" Margin="0,22,0,0"
                         BorderBrush="{StaticResource PanelBorder}" BorderThickness="1">
                     <TextBlock Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap"
-                               Text="Питомец говорит сам раз в N минут, реагирует на время суток и погоду. Если сети нет, останутся реплики про время и ваши фразы. Реплику можно вызвать вручную: правый клик по питомцу → «Поболтать»." />
+                               Text="{loc:Loc settings.info}" />
                 </Border>
             </StackPanel>
         </ScrollViewer>
@@ -188,12 +200,12 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Button x:Name="ResetBtn" Content="Сбросить" Style="{StaticResource CsGhost}"
+                <Button x:Name="ResetBtn" Content="{loc:Loc settings.reset}" Style="{StaticResource CsGhost}"
                         HorizontalAlignment="Left" Click="Reset_Click" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button x:Name="CancelBtn" Content="Отмена" Style="{StaticResource CsGhost}"
+                    <Button x:Name="CancelBtn" Content="{loc:Loc settings.cancel}" Style="{StaticResource CsGhost}"
                             Margin="0,0,10,0" Click="Cancel_Click" />
-                    <Button x:Name="SaveBtn" Content="Сохранить" Style="{StaticResource CsButton}"
+                    <Button x:Name="SaveBtn" Content="{loc:Loc settings.save}" Style="{StaticResource CsButton}"
                             Click="Save_Click" />
                 </StackPanel>
             </Grid>

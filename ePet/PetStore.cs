@@ -45,7 +45,11 @@ public static class PetStore
             var text = File.ReadAllText(AppPaths.ConfigFile);
             var data = JsonSerializer.Deserialize<PetConfig>(text, Json);
             Settings = data?.Settings ?? new AppSettings();
-            return data?.Pets ?? new List<PetModel>();
+            Settings.DefaultBehavior = Behaviors.Normalize(Settings.DefaultBehavior);
+            Localization.Apply(Settings.Language);
+            var pets = data?.Pets ?? new List<PetModel>();
+            foreach (var pet in pets) pet.Behavior = Behaviors.Normalize(pet.Behavior);
+            return pets;
         }
         catch
         {

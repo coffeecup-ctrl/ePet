@@ -106,15 +106,15 @@ public partial class MainWindow : Window
 
     private void RefreshState()
     {
-        SidebarRun.Content = _manager.AllPaused ? "Продолжить" : "Пауза";
-        SidebarHide.Content = _manager.AllVisible ? "Скрыть питомцев" : "Показать питомцев";
+        SidebarRun.Content = Loc.T(_manager.AllPaused ? "common.resume" : "common.pause");
+        SidebarHide.Content = Loc.T(_manager.AllVisible ? "common.hidePets" : "common.showPets");
 
-        WelcomePause.Content = _manager.AllPaused ? "Продолжить" : "Пауза";
-        WelcomeHide.Content = _manager.AllVisible ? "Скрыть питомцев" : "Показать питомцев";
-        WelcomeClick.Content = _manager.ClickThrough ? "Клики сквозь: вкл" : "Клики сквозь: выкл";
+        WelcomePause.Content = Loc.T(_manager.AllPaused ? "common.resume" : "common.pause");
+        WelcomeHide.Content = Loc.T(_manager.AllVisible ? "common.hidePets" : "common.showPets");
+        WelcomeClick.Content = Loc.T(_manager.ClickThrough ? "common.clickOn" : "common.clickOff");
 
-        StatusRun.Text = _manager.AllPaused ? "Пауза" : "Гуляют";
-        StatusClick.Text = _manager.ClickThrough ? "Клики сквозь: вкл" : "Клики сквозь: выкл";
+        StatusRun.Text = Loc.T(_manager.AllPaused ? "common.pause" : "common.walking");
+        StatusClick.Text = Loc.T(_manager.ClickThrough ? "common.clickOn" : "common.clickOff");
 
         RefreshEmpty();
         UpdateEditor();
@@ -126,9 +126,9 @@ public partial class MainWindow : Window
         CountText.Text = count.ToString();
         StatusPets.Text = count switch
         {
-            0 => "0 питомцев",
-            1 => "1 питомец",
-            _ => $"{count} питомцев",
+            0 => Loc.T("common.petsZero"),
+            1 => Loc.T("common.petsOne"),
+            _ => Loc.T("common.petsMany", count),
         };
     }
 
@@ -140,7 +140,7 @@ public partial class MainWindow : Window
             DetailsPanel.DataContext = null;
             DetailsPanel.Visibility = Visibility.Collapsed;
             WelcomePanel.Visibility = Visibility.Visible;
-            TabTitle.Text = "Питомцы";
+            TabTitle.Text = Loc.T("common.pets");
             return;
         }
 
@@ -158,8 +158,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Добавить питомца",
-            Filter = "Изображения (*.png;*.gif;*.jpg;*.jpeg;*.bmp)|*.png;*.gif;*.jpg;*.jpeg;*.bmp|Все файлы (*.*)|*.*",
+            Title = Loc.T("common.addPet"),
+            Filter = "PNG/GIF/JPG/BMP|*.png;*.gif;*.jpg;*.jpeg;*.bmp|" + Loc.T("common.allFiles"),
             Multiselect = true,
         };
 
@@ -199,15 +199,8 @@ public partial class MainWindow : Window
 
     private void AboutBtn_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show(this,
-            "ePet 1.0\n\n" +
-            "Питомцы гуляют по рабочему столу поверх других окон.\n\n" +
-            "• Правый клик по питомцу — меню с действиями\n" +
-            "• Перетащите питомца мышью\n" +
-            "• Двойной клик — погладить\n" +
-            "• Питомец говорит с учётом времени и погоды\n\n" +
-            "Настройки и картинки: " + AppPaths.RootDir,
-            "О программе ePet", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, Loc.T("about.text") + AppPaths.RootDir,
+            Loc.T("common.about"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void SettingsBtn_Click(object sender, RoutedEventArgs e) =>
@@ -233,16 +226,17 @@ public partial class MainWindow : Window
 
     private void UpdateWeather(WeatherSnapshot weather)
     {
+        _lastWeather = weather;
         if (weather is { Ok: true })
         {
             var temperature = weather.Temperature.HasValue
                 ? $"{Math.Round(weather.Temperature.Value):0}°"
                 : "—";
-            StatusWeather.Text = $"Погода: {temperature}, {weather.Condition}";
+            StatusWeather.Text = Loc.T("common.weatherFormat", temperature, weather.Condition);
         }
         else
         {
-            StatusWeather.Text = "Погода: нет данных";
+            StatusWeather.Text = Loc.T("common.weatherNone");
         }
     }
 
@@ -314,7 +308,7 @@ public partial class MainWindow : Window
     private void RenameSelected_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedPet is not PetModel pet) return;
-        var name = InputDialog.Show(this, "Переименовать питомца", pet.Name);
+        var name = InputDialog.Show(this, Loc.T("common.renameTitle"), pet.Name);
         if (name == null) return;
         _manager.RenamePet(pet, name);
         UpdateEditor();
@@ -331,7 +325,7 @@ public partial class MainWindow : Window
     private void DeleteSelected_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedPet is not PetModel pet) return;
-        var result = MessageBox.Show(this, $"Удалить «{pet.Name}»?", "ePet",
+        var result = MessageBox.Show(this, Loc.T("common.deleteAsk", pet.Name), "ePet",
             MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (result != MessageBoxResult.Yes) return;
 
@@ -339,5 +333,22 @@ public partial class MainWindow : Window
         _manager.RemovePet(pet);
         if (_manager.Pets.Count > 0)
             PetsList.SelectedIndex = Math.Min(index, _manager.Pets.Count - 1);
+    }
+
+    // --------------------------------------------------------------- language
+
+    private WeatherSnapshot _lastWeather;
+
+    public void RefreshLanguage()
+    {
+        RefreshState();
+        RefreshEmpty();
+        UpdateEditor();
+        if (_lastWeather != null) UpdateWeather(_lastWeather);
+    }
+
+    public void UpdateWeatherFromService(WeatherSnapshot weather)
+    {
+        UpdateWeather(weather);
     }
 }

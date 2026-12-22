@@ -107,7 +107,7 @@ public static class WeatherService
         if (!string.IsNullOrWhiteSpace(city))
         {
             var url = "https://geocoding-api.open-meteo.com/v1/search?name=" +
-                      Uri.EscapeDataString(city) + "&count=1&language=ru&format=json";
+                      Uri.EscapeDataString(city) + "&count=1&language=" + Localization.Code + "&format=json";
             using var doc = await GetJsonAsync(url);
             if (doc.RootElement.TryGetProperty("results", out var results) && results.GetArrayLength() > 0)
             {
@@ -118,7 +118,7 @@ public static class WeatherService
                         string.IsNullOrWhiteSpace(name) ? city : name);
             }
 
-            throw new InvalidOperationException("Город не найден");
+            throw new InvalidOperationException(Loc.T("weather.notFound"));
         }
 
         // Primary: ipwho.is (free, no key). Fallback: ipapi.co.
@@ -151,7 +151,7 @@ public static class WeatherService
             }
         }
 
-        throw new InvalidOperationException("Не удалось определить местоположение");
+        throw new InvalidOperationException(Loc.T("weather.noLocation"));
     }
 
     private static async Task<JsonDocument> GetJsonAsync(string url)
@@ -180,21 +180,21 @@ public static class WeatherService
 
     public static string Describe(int code) => code switch
     {
-        0 => "Ясно",
-        1 => "Малооблачно",
-        2 => "Переменная облачность",
-        3 => "Пасмурно",
-        45 or 48 => "Туман",
-        51 or 53 or 55 => "Морось",
-        56 or 57 => "Ледяная морось",
-        61 or 63 or 65 => "Дождь",
-        66 or 67 => "Ледяной дождь",
-        71 or 73 or 75 => "Снег",
-        77 => "Снежные зёрна",
-        80 or 81 or 82 => "Ливень",
-        85 or 86 => "Снегопад",
-        95 => "Гроза",
-        96 or 99 => "Гроза с градом",
-        _ => "Облачно",
+        0 => Loc.T("weather.clear"),
+        1 => Loc.T("weather.mostlyClear"),
+        2 => Loc.T("weather.partlyCloudy"),
+        3 => Loc.T("weather.overcast"),
+        45 or 48 => Loc.T("weather.fog"),
+        51 or 53 or 55 => Loc.T("weather.drizzle"),
+        56 or 57 => Loc.T("weather.freezingDrizzle"),
+        61 or 63 or 65 => Loc.T("weather.rain"),
+        66 or 67 => Loc.T("weather.freezingRain"),
+        71 or 73 or 75 => Loc.T("weather.snow"),
+        77 => Loc.T("weather.snowGrains"),
+        80 or 81 or 82 => Loc.T("weather.shower"),
+        85 or 86 => Loc.T("weather.snowfall"),
+        95 => Loc.T("weather.thunder"),
+        96 or 99 => Loc.T("weather.hail"),
+        _ => Loc.T("weather.cloudy"),
     };
 }

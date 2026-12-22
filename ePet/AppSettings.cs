@@ -21,6 +21,9 @@ public sealed class MenuSettings
 /// <summary>App-wide preferences stored next to the pets in config.json.</summary>
 public sealed class AppSettings
 {
+    /// <summary>Interface and dialogue language: "ru", "en" or "ja".</summary>
+    public string Language { get; set; } = "ru";
+
     public bool TalkEnabled { get; set; } = true;
 
     /// <summary>How often a pet says something, in minutes.</summary>

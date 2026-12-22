@@ -12,9 +12,12 @@ public partial class App : Application
 
     private MainWindow _main;
     private Forms.NotifyIcon _tray;
+    private Forms.ToolStripMenuItem _panelItem;
     private Forms.ToolStripMenuItem _pauseItem;
     private Forms.ToolStripMenuItem _visibleItem;
     private Forms.ToolStripMenuItem _clickItem;
+    private Forms.ToolStripMenuItem _settingsItem;
+    private Forms.ToolStripMenuItem _exitItem;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -27,8 +30,11 @@ public partial class App : Application
             MessageBox.Show(args.Exception.Message, "ePet", MessageBoxButton.OK, MessageBoxImage.Error);
         };
 
+        Localization.LanguageChanged += OnLanguageChanged;
+
         Manager = new PetManager();
         Manager.LoadFromDisk();
+        Manager.EnsureBasePet();
 
         _main = new MainWindow(Manager);
         MainWindow = _main;
@@ -57,40 +63,64 @@ public partial class App : Application
         _tray = new Forms.NotifyIcon
         {
             Icon = IconFactory.AppIcon(),
-            Text = "ePet — питомцы на рабочем столе",
+            Text = Loc.T("tray.text"),
             Visible = true,
         };
 
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Показать панель ePet", null, (_, _) => Dispatcher.Invoke(ShowPanel));
 
-        _pauseItem = new Forms.ToolStripMenuItem("Пауза", null, (_, _) => Dispatcher.Invoke(TogglePause));
+        _panelItem = new Forms.ToolStripMenuItem(Loc.T("tray.panel"), null, (_, _) => Dispatcher.Invoke(ShowPanel));
+        menu.Items.Add(_panelItem);
+
+        _pauseItem = new Forms.ToolStripMenuItem(Loc.T("common.pause"), null, (_, _) => Dispatcher.Invoke(TogglePause));
         menu.Items.Add(_pauseItem);
 
-        _visibleItem = new Forms.ToolStripMenuItem("Скрыть питомцев", null, (_, _) => Dispatcher.Invoke(ToggleVisible));
+        _visibleItem = new Forms.ToolStripMenuItem(Loc.T("common.hidePets"), null, (_, _) => Dispatcher.Invoke(ToggleVisible));
         menu.Items.Add(_visibleItem);
 
-        _clickItem = new Forms.ToolStripMenuItem("Пропуск кликов: выкл", null,
+        _clickItem = new Forms.ToolStripMenuItem(Loc.T("tray.clickOff"), null,
             (_, _) => Dispatcher.Invoke(() => Manager.SetClickThrough(!Manager.ClickThrough)));
         menu.Items.Add(_clickItem);
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Настройки…", null, (_, _) => Dispatcher.Invoke(() => ShowSettings()));
-        menu.Items.Add("Выход", null, (_, _) => Dispatcher.Invoke(ExitApp));
+
+        _settingsItem = new Forms.ToolStripMenuItem(Loc.T("common.settingsShort"), null, (_, _) => Dispatcher.Invoke(() => ShowSettings()));
+        menu.Items.Add(_settingsItem);
+        _exitItem = new Forms.ToolStripMenuItem(Loc.T("tray.exit"), null, (_, _) => Dispatcher.Invoke(ExitApp));
+        menu.Items.Add(_exitItem);
 
         menu.Opening += (_, _) => UpdateTrayText();
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => Dispatcher.Invoke(ShowPanel);
         _tray.BalloonTipTitle = "ePet";
-        _tray.BalloonTipText = "Питомцы уже гуляют по рабочему столу. Нажмите здесь, чтобы открыть панель.";
+        _tray.BalloonTipText = Loc.T("tray.balloon");
         _tray.ShowBalloonTip(3000);
     }
 
     private void UpdateTrayText()
     {
-        if (_pauseItem != null) _pauseItem.Text = Manager.AllPaused ? "Продолжить прогулку" : "Пауза";
-        if (_visibleItem != null) _visibleItem.Text = Manager.AllVisible ? "Скрыть питомцев" : "Показать питомцев";
-        if (_clickItem != null) _clickItem.Text = Manager.ClickThrough ? "Пропуск кликов: вкл" : "Пропуск кликов: выкл";
+        if (_tray != null) _tray.Text = Loc.T("tray.text");
+        if (_panelItem != null) _panelItem.Text = Loc.T("tray.panel");
+        if (_pauseItem != null) _pauseItem.Text = Manager.AllPaused ? Loc.T("common.resume") : Loc.T("common.pause");
+        if (_visibleItem != null) _visibleItem.Text = Manager.AllVisible ? Loc.T("common.hidePets") : Loc.T("common.showPets");
+        if (_clickItem != null) _clickItem.Text = Manager.ClickThrough ? Loc.T("tray.clickOn") : Loc.T("tray.clickOff");
+        if (_settingsItem != null) _settingsItem.Text = Loc.T("common.settingsShort");
+        if (_exitItem != null) _exitItem.Text = Loc.T("tray.exit");
+    }
+
+    private void OnLanguageChanged(AppLanguage language)
+    {
+        PetStore.Settings.Language = Localization.Code;
+        UpdateTrayText();
+        WeatherService.Invalidate();
+        _ = Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _main?.RefreshLanguage();
+            foreach (var pet in Manager.Pets) pet.RefreshLocalized();
+            Manager.RenameBasePets();
+            _ = RefreshWeatherAsync();
+            Manager.Save();
+        }));
     }
 
     private void TogglePause()
@@ -130,6 +160,12 @@ public partial class App : Application
         var target = pet ?? _main.CurrentPet ?? Manager.Pets.FirstOrDefault();
         var window = new SettingsWindow(Manager, target) { Owner = _main };
         window.ShowDialog();
+    }
+
+    private async Task RefreshWeatherAsync()
+    {
+        var weather = await WeatherService.GetAsync(PetStore.Settings);
+        _main?.UpdateWeatherFromService(weather);
     }
 
     public void ExitApp()

@@ -66,7 +66,7 @@ public static class InputDialog
 
         var ok = new Button
         {
-            Content = "Сохранить",
+            Content = Loc.T("dialog.save"),
             Width = 120,
             Padding = new Thickness(0, 8, 0, 8),
             Background = Accent,
@@ -78,7 +78,7 @@ public static class InputDialog
 
         var cancel = new Button
         {
-            Content = "Отмена",
+            Content = Loc.T("dialog.cancel"),
             Width = 100,
             Padding = new Thickness(0, 8, 0, 8),
             Background = Field,

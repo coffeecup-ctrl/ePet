@@ -403,25 +403,25 @@ public sealed class PetWindow : Window
         }
 
         var basics = new List<UIElement>();
-        if (menu.ShowPet) basics.Add(Item("Погладить", Bounce));
-        if (menu.ShowTalk) basics.Add(Item("Поболтать", () => _ = SpeakNowAsync()));
+        if (menu.ShowPet) basics.Add(Item(Loc.T("menu.pet"), Bounce));
+        if (menu.ShowTalk) basics.Add(Item(Loc.T("menu.talk"), () => _ = SpeakNowAsync()));
         Flush(basics);
 
         var behavior = new List<UIElement>();
         if (menu.ShowBehavior)
         {
-            behavior.Add(Check("Следовать за курсором", _pet.Behavior == Behaviors.Follow,
+            behavior.Add(Check(Loc.T("menu.follow"), _pet.Behavior == Behaviors.Follow,
                 () => SetBehavior(Behaviors.Follow)));
-            behavior.Add(Check("Гулять", _pet.Behavior == Behaviors.Roam,
+            behavior.Add(Check(Loc.T("menu.roam"), _pet.Behavior == Behaviors.Roam,
                 () => SetBehavior(Behaviors.Roam)));
-            behavior.Add(Check("Стоять на месте", _pet.Behavior == Behaviors.Sit,
+            behavior.Add(Check(Loc.T("menu.sit"), _pet.Behavior == Behaviors.Sit,
                 () => SetBehavior(Behaviors.Sit)));
         }
         Flush(behavior);
 
         if (menu.ShowSize)
         {
-            var size = new MenuItem { Header = "Размер" };
+            var size = new MenuItem { Header = Loc.T("menu.size") };
             foreach (var value in new double[] { 25, 50, 75, 100, 150, 200, 300 })
             {
                 var scale = value;
@@ -432,13 +432,13 @@ public sealed class PetWindow : Window
 
         if (menu.ShowSpeed)
         {
-            var speed = new MenuItem { Header = "Скорость" };
+            var speed = new MenuItem { Header = Loc.T("menu.speed") };
             foreach (var option in new (string Label, double Value)[]
                      {
-                         ("Медленно", 40),
-                         ("Обычно", 80),
-                         ("Быстро", 150),
-                         ("Очень быстро", 260),
+                         (Loc.T("speed.slow"), 40),
+                         (Loc.T("speed.normal"), 80),
+                         (Loc.T("speed.fast"), 150),
+                         (Loc.T("speed.veryFast"), 260),
                      })
             {
                 var value = option.Value;
@@ -450,41 +450,41 @@ public sealed class PetWindow : Window
         var position = new List<UIElement>();
         if (menu.ShowPosition)
         {
-            position.Add(Item("В центр экрана", CenterOnScreen));
-            position.Add(Item("В случайное место", MoveRandom));
+            position.Add(Item(Loc.T("menu.center"), CenterOnScreen));
+            position.Add(Item(Loc.T("menu.random"), MoveRandom));
         }
         Flush(position);
 
         var toggles = new List<UIElement>();
         if (menu.ShowToggles)
         {
-            toggles.Add(Check("Поверх всех окон", Topmost, ToggleAlwaysOnTop));
-            toggles.Add(Check("Пропускать клики", _manager.ClickThrough, ToggleClickThrough));
+            toggles.Add(Check(Loc.T("common.topmost"), Topmost, ToggleAlwaysOnTop));
+            toggles.Add(Check(Loc.T("menu.clickThrough"), _manager.ClickThrough, ToggleClickThrough));
         }
         Flush(toggles);
 
         var pauseHide = new List<UIElement>();
         if (menu.ShowPauseHide)
         {
-            pauseHide.Add(Check(_paused ? "Продолжить" : "Пауза", _paused, () => SetPaused(!_paused)));
-            pauseHide.Add(Item("Скрыть питомца", HidePet));
+            pauseHide.Add(Check(Loc.T(_paused ? "common.resume" : "common.pause"), _paused, () => SetPaused(!_paused)));
+            pauseHide.Add(Item(Loc.T("common.hidePet"), HidePet));
         }
         Flush(pauseHide);
 
         var manage = new List<UIElement>();
         if (menu.ShowManage)
         {
-            manage.Add(Item("Переименовать…", Rename));
-            manage.Add(Item("Дублировать", () => _manager.DuplicatePet(_pet)));
-            manage.Add(Item("Удалить питомца", Delete));
+            manage.Add(Item(Loc.T("common.renameEllipsis"), Rename));
+            manage.Add(Item(Loc.T("common.duplicate"), () => _manager.DuplicatePet(_pet)));
+            manage.Add(Item(Loc.T("common.deletePet"), Delete));
         }
         Flush(manage);
 
         var app = new List<UIElement>();
         if (menu.ShowSettings)
         {
-            app.Add(Item("Настройки…", OpenSettings));
-            app.Add(Item("Панель ePet…", () => _manager.ShowPanel()));
+            app.Add(Item(Loc.T("common.settingsShort"), OpenSettings));
+            app.Add(Item(Loc.T("menu.panel"), () => _manager.ShowPanel()));
         }
         Flush(app);
     }
@@ -537,9 +537,7 @@ public sealed class PetWindow : Window
     {
         var enabled = !_manager.ClickThrough;
         _manager.SetClickThrough(enabled);
-        ((App)Application.Current).Notify(enabled
-            ? "Клики теперь проходят сквозь питомцев. Вернуть управление: меню ePet в трее."
-            : "Клики по питомцам снова работают.");
+        ((App)Application.Current).Notify(Loc.T(enabled ? "notify.clickOn" : "notify.clickOff"));
     }
 
     private void CenterOnScreen()
@@ -563,18 +561,18 @@ public sealed class PetWindow : Window
     private void HidePet()
     {
         _manager.SetPetVisible(_pet, false);
-        ((App)Application.Current).Notify("Питомец скрыт. Вернуть всех: «Показать питомцев» на панели или в трее.");
+        ((App)Application.Current).Notify(Loc.T("notify.hidden"));
     }
 
     private void Rename()
     {
-        var name = InputDialog.Show(this, "Переименовать питомца", _pet.Name);
+        var name = InputDialog.Show(this, Loc.T("common.renameTitle"), _pet.Name);
         if (name != null) _manager.RenamePet(_pet, name);
     }
 
     private void Delete()
     {
-        var result = MessageBox.Show(this, $"Удалить «{_pet.Name}»?", "ePet",
+        var result = MessageBox.Show(this, Loc.T("common.deleteAsk", _pet.Name), "ePet",
             MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (result == MessageBoxResult.Yes) _manager.RemovePet(_pet);
     }
