@@ -25,6 +25,15 @@ public sealed class CustomTask
     public string Command { get; set; } = "";
 }
 
+/// <summary>An event in ePet's built-in calendar, stored in config.json.</summary>
+public sealed class CalendarEvent
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Title { get; set; } = "";
+    public DateTime Start { get; set; }
+    public int DurationMinutes { get; set; } = 60;
+}
+
 /// <summary>App-wide preferences stored next to the pets in config.json.</summary>
 public sealed class AppSettings
 {
@@ -54,6 +63,9 @@ public sealed class AppSettings
 
     /// <summary>Tasks shown in the pet's "Chat" submenu and run through cmd.exe.</summary>
     public List<CustomTask> CustomTasks { get; set; } = new();
+
+    /// <summary>Events shown in ePet's built-in calendar window.</summary>
+    public List<CalendarEvent> CalendarEvents { get; set; } = new();
 
     /// <summary>Behavior assigned to newly added pets.</summary>
     public string DefaultBehavior { get; set; } = Behaviors.Roam;

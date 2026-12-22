@@ -39,6 +39,9 @@
                                 ToolTip="{loc:Loc common.addPet}" />
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom">
+                        <Button Content="&#xE787;" FontFamily="Segoe MDL2 Assets"
+                                Style="{StaticResource CsTool}" Click="CalendarBtn_Click"
+                                ToolTip="{loc:Loc menu.openCalendar}" />
                         <Button Content="&#xED25;" FontFamily="Segoe MDL2 Assets"
                                 Style="{StaticResource CsTool}" Click="FolderBtn_Click"
                                 ToolTip="{loc:Loc common.openFolder}" />
@@ -178,6 +181,8 @@
                                     Click="FolderBtn_Click" Margin="0,0,0,6" />
                             <Button Content="{loc:Loc common.settings}" Style="{StaticResource CsLink}"
                                     Click="SettingsBtn_Click" Margin="0,0,0,6" />
+                            <Button Content="{loc:Loc menu.openCalendar}" Style="{StaticResource CsLink}"
+                                    Click="CalendarBtn_Click" Margin="0,0,0,6" />
                             <Button Content="{loc:Loc common.about}" Style="{StaticResource CsLink}"
                                     Click="AboutBtn_Click" Margin="0,0,0,6" />
 

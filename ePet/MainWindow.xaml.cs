@@ -187,6 +187,9 @@ public partial class MainWindow : Window
 
     private void ClickBtn_Click(object sender, RoutedEventArgs e) => _manager.SetClickThrough(!_manager.ClickThrough);
 
+    private void CalendarBtn_Click(object sender, RoutedEventArgs e) =>
+        ((App)Application.Current).ShowCalendar();
+
     private void FolderBtn_Click(object sender, RoutedEventArgs e)
     {
         try

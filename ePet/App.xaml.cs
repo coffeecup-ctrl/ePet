@@ -11,6 +11,7 @@ public partial class App : Application
     public PetManager Manager { get; private set; }
 
     private MainWindow _main;
+    private CalendarWindow _calendar;
     private Forms.NotifyIcon _tray;
     private Forms.ToolStripMenuItem _panelItem;
     private Forms.ToolStripMenuItem _pauseItem;
@@ -148,6 +149,19 @@ public partial class App : Application
         if (!_main.IsVisible) _main.Show();
         if (_main.WindowState == WindowState.Minimized) _main.WindowState = WindowState.Normal;
         Native.BringToFront(_main);
+    }
+
+    /// <summary>Opens ePet's built-in calendar window (single instance).</summary>
+    public void ShowCalendar()
+    {
+        if (_calendar == null || !_calendar.IsLoaded)
+        {
+            _calendar = new CalendarWindow();
+            _calendar.Closed += (_, _) => _calendar = null;
+        }
+        if (!_calendar.IsVisible) _calendar.Show();
+        if (_calendar.WindowState == WindowState.Minimized) _calendar.WindowState = WindowState.Normal;
+        Native.BringToFront(_calendar);
     }
 
     /// <summary>Opens the fine-tuning dialog for one pet (or the selected one).</summary>

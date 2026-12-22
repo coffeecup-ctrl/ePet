@@ -367,51 +367,24 @@ public sealed class PetWindow : Window
 
     private void AddCalendarTask()
     {
-        var title = InputDialog.Show(this, Loc.T("prompt.calendarTask"), "");
-        if (string.IsNullOrWhiteSpace(title)) return;
-
-        var nextHour = DateTime.Now.AddHours(1);
-        var suggested = new DateTime(nextHour.Year, nextHour.Month, nextHour.Day, nextHour.Hour, 0, 0);
-        var whenText = InputDialog.Show(this, Loc.T("prompt.calendarWhen"),
-            suggested.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture));
-        if (whenText == null) return;
-
-        var when = CalendarService.ParseWhen(whenText);
-        if (when == null)
+        var result = CalendarService.AddFromPrompt(this, null, out var added);
+        if (result == AddEventResult.BadTime)
         {
             ShowBubble(Loc.T("say.badTime"));
             return;
         }
+        if (result != AddEventResult.Added || added == null) return;
 
-        title = title.Trim();
-        var formatted = when.Value.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
-
-        string file;
-        try
-        {
-            file = CalendarService.CreateEventFile(title, when.Value, TimeSpan.FromHours(1));
-        }
-        catch
-        {
-            ShowBubble(Loc.T("say.calendarFail", AppPaths.TasksDir));
-            return;
-        }
-
-        if (!CalendarService.Open(file))
-        {
-            ShowBubble(Loc.T("say.calendarFail", file));
-            return;
-        }
-
-        var message = Loc.T("say.calendarAdded", title, formatted);
+        _manager.Save();
+        var formatted = added.Start.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
+        var message = Loc.T("say.calendarAdded", added.Title, formatted);
         ShowBubble(message);
         (Application.Current as App)?.Notify(message);
     }
 
     private void OpenCalendar()
     {
-        if (!CalendarService.OpenCalendar())
-            ShowBubble(Loc.T("say.calendarOpenFail"));
+        (Application.Current as App)?.ShowCalendar();
     }
 
     private void CreateAlarm()

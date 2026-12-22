@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace EPet;
@@ -30,7 +31,14 @@ public static class CustomTaskRunner
     }
 }
 
-/// <summary>Creates .ics calendar events and opens them in the default calendar app.</summary>
+public enum AddEventResult
+{
+    Cancelled,
+    BadTime,
+    Added,
+}
+
+/// <summary>Stores ePet calendar events in config.json and exports .ics copies under %APPDATA%\\ePet\\tasks.</summary>
 public static class CalendarService
 {
     private static readonly string[] DateTimeFormats =
@@ -49,6 +57,24 @@ public static class CalendarService
     };
 
     private static readonly string[] TimeFormats = { @"hh\:mm", @"h\:mm", @"hh\.mm", @"h\.mm" };
+
+    public static event Action Changed;
+
+    /// <summary>The event list from config.json, repaired in place if it was missing or null.</summary>
+    public static List<CalendarEvent> Events
+    {
+        get
+        {
+            var list = PetStore.Settings.CalendarEvents;
+            if (list == null)
+            {
+                list = new List<CalendarEvent>();
+                PetStore.Settings.CalendarEvents = list;
+            }
+            list.RemoveAll(e => e == null);
+            return list;
+        }
+    }
 
     /// <summary>Parses a date/time from the user; a bare time means today or tomorrow.</summary>
     public static DateTime? ParseWhen(string text)
@@ -113,7 +139,7 @@ public static class CalendarService
         var sb = new StringBuilder();
         sb.Append("BEGIN:VCALENDAR\r\n");
         sb.Append("VERSION:2.0\r\n");
-        sb.Append("PRODID:-//ePet//ePet 1.2//EN\r\n");
+        sb.Append("PRODID:-//ePet//ePet 1.3//EN\r\n");
         sb.Append("CALSCALE:GREGORIAN\r\n");
         sb.Append("BEGIN:VEVENT\r\n");
         sb.Append("UID:").Append(Guid.NewGuid().ToString("N")).Append("@epet\r\n");
@@ -135,38 +161,69 @@ public static class CalendarService
         return file;
     }
 
-    /// <summary>Opens a file with its default Windows handler; false if none is registered.</summary>
-    public static bool Open(string file)
+    /// <summary>Default time offered when adding a task: next full hour today, 09:00 on another day.</summary>
+    public static DateTime SuggestStart(DateTime day)
     {
+        var now = DateTime.Now;
+        if (day.Date == now.Date)
+        {
+            var next = now.AddHours(1);
+            return new DateTime(next.Year, next.Month, next.Day, next.Hour, 0, 0);
+        }
+        return day.Date.AddHours(9);
+    }
+
+    /// <summary>Adds an event to the built-in calendar and raises <see cref="Changed"/>.</summary>
+    public static CalendarEvent AddEvent(string title, DateTime start, int durationMinutes = 60)
+    {
+        var ev = new CalendarEvent
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Title = string.IsNullOrWhiteSpace(title) ? Loc.T("alarm.default") : title.Trim(),
+            Start = start,
+            DurationMinutes = durationMinutes > 0 ? durationMinutes : 60,
+        };
+        Events.Add(ev);
+
         try
         {
-            Process.Start(new ProcessStartInfo { FileName = file, UseShellExecute = true });
-            return true;
+            CreateEventFile(ev.Title, ev.Start, TimeSpan.FromMinutes(ev.DurationMinutes));
         }
         catch
         {
-            return false;
+            // The .ics copy is a bonus for other calendar apps; the built-in calendar still works.
         }
+
+        Changed?.Invoke();
+        return ev;
     }
 
-    /// <summary>Opens the default Windows calendar app; false if no handler is available.</summary>
-    public static bool OpenCalendar()
+    /// <summary>Prompts for title and time, then adds the event to the built-in calendar.</summary>
+    public static AddEventResult AddFromPrompt(Window owner, DateTime? day, out CalendarEvent added)
     {
-        // "outlookcal:" opens the built-in Calendar app on Windows 10/11;
-        // the new Outlook registers the ms-outlook protocol as a fallback.
-        foreach (var target in new[] { "outlookcal:", "ms-outlook://calendar" })
-        {
-            try
-            {
-                Process.Start(new ProcessStartInfo { FileName = target, UseShellExecute = true });
-                return true;
-            }
-            catch
-            {
-                // Try the next calendar handler.
-            }
-        }
-        return false;
+        added = null;
+
+        var title = InputDialog.Show(owner, Loc.T("prompt.calendarTask"), "");
+        if (string.IsNullOrWhiteSpace(title)) return AddEventResult.Cancelled;
+
+        var suggested = SuggestStart(day ?? DateTime.Today);
+        var whenText = InputDialog.Show(owner, Loc.T("prompt.calendarWhen"),
+            suggested.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture));
+        if (whenText == null) return AddEventResult.Cancelled;
+
+        var when = ParseWhen(whenText);
+        if (when == null) return AddEventResult.BadTime;
+
+        added = AddEvent(title, when.Value);
+        return AddEventResult.Added;
+    }
+
+    /// <summary>Removes an event by id; returns true when something was removed.</summary>
+    public static bool RemoveEvent(string id)
+    {
+        var removed = Events.RemoveAll(e => e.Id == id) > 0;
+        if (removed) Changed?.Invoke();
+        return removed;
     }
 
     private static string Escape(string text) =>
