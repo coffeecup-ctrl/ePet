@@ -165,9 +165,10 @@ public sealed class Localization : INotifyPropertyChanged
         ["settings.cancel"] = new[] { "Отмена", "Cancel", "キャンセル" },
         ["settings.save"] = new[] { "Сохранить", "Save", "保存" },
         ["settings.language"] = new[] { "Язык", "Language", "言語" },
-        ["lang.ru"] = new[] { "Русский", "Russian", "ロシア語" },
-        ["lang.en"] = new[] { "Английский", "English", "英語" },
-        ["lang.ja"] = new[] { "Японский", "Japanese", "日本語" },
+        // Language names are always shown in their own language, whatever the UI language is.
+        ["lang.ru"] = new[] { "Russian (Русский)", "Russian (Русский)", "Russian (Русский)" },
+        ["lang.en"] = new[] { "English", "English", "English" },
+        ["lang.ja"] = new[] { "Japanese (日本語)", "Japanese (日本語)", "Japanese (日本語)" },
         ["behavior.roam"] = new[] { "Гулять", "Roam", "彷徨う" },
         ["behavior.follow"] = new[] { "Следовать", "Follow", "追従" },
         ["behavior.sit"] = new[] { "Стоять", "Sit", "座る" },
