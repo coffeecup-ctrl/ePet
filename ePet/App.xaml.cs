@@ -92,9 +92,7 @@ public partial class App : Application
         menu.Opening += (_, _) => UpdateTrayText();
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => Dispatcher.Invoke(ShowPanel);
-        _tray.BalloonTipTitle = "ePet";
-        _tray.BalloonTipText = Loc.T("tray.balloon");
-        _tray.ShowBalloonTip(3000);
+        _tray.BalloonTipTitle = Loc.T("app.title");
     }
 
     private void UpdateTrayText()
@@ -139,7 +137,7 @@ public partial class App : Application
     public void Notify(string message)
     {
         if (_tray == null) return;
-        _tray.BalloonTipTitle = "ePet";
+        _tray.BalloonTipTitle = Loc.T("app.title");
         _tray.BalloonTipText = message;
         _tray.ShowBalloonTip(2500);
     }

@@ -12,12 +12,14 @@ public static class AppPaths
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ePet");
 
     public static string PetsDir => Path.Combine(RootDir, "pets");
+    public static string TasksDir => Path.Combine(RootDir, "tasks");
     public static string ConfigFile => Path.Combine(RootDir, "config.json");
 
     public static void Ensure()
     {
         Directory.CreateDirectory(RootDir);
         Directory.CreateDirectory(PetsDir);
+        Directory.CreateDirectory(TasksDir);
     }
 }
 

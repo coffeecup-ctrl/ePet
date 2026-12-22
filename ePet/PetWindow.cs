@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -312,9 +314,7 @@ public sealed class PetWindow : Window
 
             var settings = PetStore.Settings;
             var text = Dialogue.For(_pet, weather, settings);
-            var duration = _bubble.ShowText(text, new Rect(Left, Top, Width, Height), Topmost);
-            if (settings.StopWhileTalking)
-                _pauseUntil = DateTime.UtcNow + duration;
+            ShowBubble(text);
         }
         catch
         {
@@ -323,6 +323,132 @@ public sealed class PetWindow : Window
         finally
         {
             _speaking = false;
+        }
+    }
+
+    /// <summary>Shows a line above the pet and pauses walking while it stays on screen.</summary>
+    private void ShowBubble(string text)
+    {
+        if (!IsVisible || string.IsNullOrWhiteSpace(text)) return;
+        var duration = _bubble.ShowText(text, new Rect(Left, Top, Width, Height), Topmost);
+        if (PetStore.Settings.StopWhileTalking)
+            _pauseUntil = DateTime.UtcNow + duration;
+    }
+
+    // ------------------------------------------------------- chat submenu tasks
+
+    public async Task SpeakWeatherAsync()
+    {
+        if (!IsVisible) return;
+        try
+        {
+            var weather = await WeatherService.GetAsync(PetStore.Settings, force: true);
+            if (!IsVisible) return;
+
+            if (weather is not { Ok: true })
+            {
+                ShowBubble(Loc.T("say.weatherOff"));
+                return;
+            }
+
+            var temp = weather.Temperature.HasValue
+                ? $"{Math.Round(weather.Temperature.Value):0}°"
+                : "—";
+            var text = string.IsNullOrWhiteSpace(weather.City)
+                ? Loc.T("say.weatherNoCity", temp, weather.Condition)
+                : Loc.T("say.weatherAt", weather.City, temp, weather.Condition);
+            ShowBubble(text);
+        }
+        catch
+        {
+            ShowBubble(Loc.T("say.weatherOff"));
+        }
+    }
+
+    private void AddCalendarTask()
+    {
+        var title = InputDialog.Show(this, Loc.T("prompt.calendarTask"), "");
+        if (string.IsNullOrWhiteSpace(title)) return;
+
+        var nextHour = DateTime.Now.AddHours(1);
+        var suggested = new DateTime(nextHour.Year, nextHour.Month, nextHour.Day, nextHour.Hour, 0, 0);
+        var whenText = InputDialog.Show(this, Loc.T("prompt.calendarWhen"),
+            suggested.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture));
+        if (whenText == null) return;
+
+        var when = CalendarService.ParseWhen(whenText);
+        if (when == null)
+        {
+            ShowBubble(Loc.T("say.badTime"));
+            return;
+        }
+
+        title = title.Trim();
+        var formatted = when.Value.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
+
+        string file;
+        try
+        {
+            file = CalendarService.CreateEventFile(title, when.Value, TimeSpan.FromHours(1));
+        }
+        catch
+        {
+            ShowBubble(Loc.T("say.calendarFail", AppPaths.TasksDir));
+            return;
+        }
+
+        if (!CalendarService.Open(file))
+        {
+            ShowBubble(Loc.T("say.calendarFail", file));
+            return;
+        }
+
+        var message = Loc.T("say.calendarAdded", title, formatted);
+        ShowBubble(message);
+        (Application.Current as App)?.Notify(message);
+    }
+
+    private void CreateAlarm()
+    {
+        var nextHour = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day,
+            DateTime.Now.Hour, 0, 0).AddHours(1);
+        var text = InputDialog.Show(this, Loc.T("prompt.alarmTime"),
+            nextHour.ToString("HH:mm", CultureInfo.InvariantCulture));
+        if (text == null) return;
+
+        var when = CalendarService.ParseAlarm(text);
+        if (when == null)
+        {
+            ShowBubble(Loc.T("say.badTimeShort"));
+            return;
+        }
+
+        var label = Loc.T("alarm.default");
+        AlarmService.Schedule(when.Value, () =>
+        {
+            try { System.Media.SystemSounds.Exclamation.Play(); } catch { /* no sound device */ }
+            var ringing = Loc.T("say.alarmRinging", label);
+            ShowBubble(ringing);
+            (Application.Current as App)?.Notify(ringing);
+        });
+
+        ShowBubble(Loc.T("say.alarmSet", when.Value.ToString("HH:mm", CultureInfo.InvariantCulture)));
+    }
+
+    private async Task RunCustomTaskAsync(CustomTask task)
+    {
+        var name = string.IsNullOrWhiteSpace(task.Name) ? task.Command : task.Name;
+        ShowBubble(Loc.T("say.taskRunning", name));
+        try
+        {
+            var code = await CustomTaskRunner.RunAsync(task);
+            ShowBubble(code == 0
+                ? Loc.T("say.taskDone", name)
+                : Loc.T("say.taskFailed", name, code));
+        }
+        catch
+        {
+            ShowBubble(Loc.T("say.taskFailed", name, "?"));
         }
     }
 
@@ -404,7 +530,30 @@ public sealed class PetWindow : Window
 
         var basics = new List<UIElement>();
         if (menu.ShowPet) basics.Add(Item(Loc.T("menu.pet"), Bounce));
-        if (menu.ShowTalk) basics.Add(Item(Loc.T("menu.talk"), () => _ = SpeakNowAsync()));
+        if (menu.ShowTalk)
+        {
+            var talk = new MenuItem { Header = Loc.T("menu.talk") };
+            talk.Items.Add(Item(Loc.T("menu.askWeather"), () => _ = SpeakWeatherAsync()));
+            talk.Items.Add(Item(Loc.T("menu.addCalendarTask"), AddCalendarTask));
+            talk.Items.Add(Item(Loc.T("menu.createAlarm"), CreateAlarm));
+            talk.Items.Add(new Separator());
+            talk.Items.Add(Item(Loc.T("menu.justChat"), () => _ = SpeakNowAsync()));
+
+            var custom = PetStore.Settings.CustomTasks;
+            var entries = custom?.Where(t => t != null && !string.IsNullOrWhiteSpace(t.Command)).ToList();
+            if (entries is { Count: > 0 })
+            {
+                talk.Items.Add(new Separator());
+                foreach (var entry in entries)
+                {
+                    var task = entry;
+                    var label = string.IsNullOrWhiteSpace(task.Name) ? task.Command : task.Name;
+                    talk.Items.Add(Item(label, () => _ = RunCustomTaskAsync(task)));
+                }
+            }
+
+            basics.Add(talk);
+        }
         Flush(basics);
 
         var behavior = new List<UIElement>();

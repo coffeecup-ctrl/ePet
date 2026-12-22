@@ -18,6 +18,13 @@ public sealed class MenuSettings
     public bool ShowSettings { get; set; } = true;
 }
 
+/// <summary>A user-defined task: a cmd.exe command line or a path to a .cmd/.bat script.</summary>
+public sealed class CustomTask
+{
+    public string Name { get; set; } = "";
+    public string Command { get; set; } = "";
+}
+
 /// <summary>App-wide preferences stored next to the pets in config.json.</summary>
 public sealed class AppSettings
 {
@@ -44,6 +51,9 @@ public sealed class AppSettings
     public List<string> CustomPhrases { get; set; } = new();
 
     public MenuSettings Menu { get; set; } = new();
+
+    /// <summary>Tasks shown in the pet's "Chat" submenu and run through cmd.exe.</summary>
+    public List<CustomTask> CustomTasks { get; set; } = new();
 
     /// <summary>Behavior assigned to newly added pets.</summary>
     public string DefaultBehavior { get; set; } = Behaviors.Roam;

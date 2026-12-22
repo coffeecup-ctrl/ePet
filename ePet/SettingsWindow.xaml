@@ -138,6 +138,67 @@
                            Foreground="{StaticResource Muted}" FontSize="11.5"
                            TextWrapping="Wrap" Margin="0,6,0,0" />
 
+                <!-- Custom cmd tasks -->
+                <TextBlock Text="{loc:Loc settings.tasksGroup}" Style="{StaticResource CsSection}" Margin="0,24,0,8" />
+                <TextBlock Text="{loc:Loc settings.tasksHint}"
+                           Foreground="{StaticResource Muted}" FontSize="11.5"
+                           TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                <ListBox x:Name="TasksList" Height="110"
+                         Background="{StaticResource InputBg}"
+                         Foreground="{StaticResource TextBright}"
+                         BorderBrush="{StaticResource Stroke}"
+                         BorderThickness="1"
+                         ItemContainerStyle="{StaticResource CsListBoxItem}"
+                         SelectionChanged="TasksList_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,3">
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource TextBright}"
+                                           FontSize="12.5" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Command}" Foreground="{StaticResource Muted}"
+                                           FontSize="11" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="TasksEmpty" Text="{loc:Loc settings.taskEmpty}"
+                           Foreground="{StaticResource Muted}" FontSize="11.5" Margin="2,6,0,0" />
+
+                <TextBlock Text="{loc:Loc settings.taskName}" Foreground="{StaticResource Text}"
+                           Margin="0,12,0,6" />
+                <TextBox x:Name="TaskNameBox" Padding="10,7"
+                         Background="{StaticResource InputBg}"
+                         Foreground="{StaticResource TextBright}"
+                         BorderBrush="{StaticResource Stroke}"
+                         BorderThickness="1" CaretBrush="White" />
+
+                <TextBlock Text="{loc:Loc settings.taskCommand}" Foreground="{StaticResource Text}"
+                           Margin="0,12,0,6" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TaskCommandBox" Padding="10,7"
+                             Background="{StaticResource InputBg}"
+                             Foreground="{StaticResource TextBright}"
+                             BorderBrush="{StaticResource Stroke}"
+                             BorderThickness="1" CaretBrush="White" />
+                    <Button Grid.Column="1" Content="{loc:Loc settings.taskBrowse}"
+                            Style="{StaticResource CsGhost}" Margin="8,0,0,0"
+                            Click="TaskBrowse_Click" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="{loc:Loc settings.taskAdd}" Style="{StaticResource CsGhost}"
+                            Click="TaskAdd_Click" Margin="0,0,8,0" />
+                    <Button Content="{loc:Loc settings.taskUpdate}" Style="{StaticResource CsGhost}"
+                            Click="TaskUpdate_Click" Margin="0,0,8,0" />
+                    <Button Content="{loc:Loc settings.taskRemove}" Style="{StaticResource CsDanger}"
+                            Click="TaskRemove_Click" />
+                </StackPanel>
+
                 <!-- Context menu -->
                 <TextBlock Text="{loc:Loc settings.menuGroup}" Style="{StaticResource CsSection}" Margin="0,24,0,2" />
                 <TextBlock Text="{loc:Loc settings.menuHint}"
